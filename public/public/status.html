@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>USER-HUNTER | حالة النظام</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 25px;
+      background: #0b1020;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+    main {
+      max-width: 550px;
+      margin: 50px auto;
+      padding: 25px;
+      background: #151d32;
+      border-radius: 16px;
+      border: 1px solid #293653;
+    }
+    h1 { color: #40e0a0; }
+    .item {
+      padding: 15px;
+      margin: 12px 0;
+      background: #202b43;
+      border-radius: 10px;
+    }
+    button {
+      width: 100%;
+      padding: 13px;
+      background: #24c987;
+      color: #07150f;
+      border: 0;
+      border-radius: 9px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    #output { margin-top: 18px; line-height: 1.8; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>USER-HUNTER</h1>
+    <h2>حالة النظام</h2>
+
+    <div class="item">واجهة التطبيق: <strong>تعمل محلياً</strong></div>
+    <div class="item">مولّد اليوزرات: <strong>متوفر</strong></div>
+    <div class="item">أدوات واتساب: <strong>متوفرة</strong></div>
+    <div class="item">التحقق الحقيقي من توفر اليوزرات: <strong>غير مربوط</strong></div>
+
+    <button onclick="checkServer()">فحص السيرفر</button>
+    <div id="output"></div>
+  </main>
+
+  <script>
+    async function checkServer() {
+      const output = document.getElementById("output");
+      output.textContent = "جاري الفحص...";
+
+      try {
+        const response = await fetch("./api/status");
+        if (!response.ok) throw new Error("Server unavailable");
+
+        const data = await response.json();
+        output.textContent = "رد السيرفر: " +
+          JSON.stringify(data);
+      } catch (error) {
+        output.textContent =
+          "لم نتمكن من الاتصال بالسيرفر. قد تحتاج إلى تشغيل الخادم أو ضبط رابط API.";
+      }
+    }
+  </script>
+</body>
+</html>
