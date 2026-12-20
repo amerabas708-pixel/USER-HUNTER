@@ -1,0 +1,148 @@
+
+"use strict";
+
+/*
+ USER HUNTER
+ Developer: Ameer Abbas Al-Dawoodi
+ Version: 1.0
+*/
+
+const settings = {
+  count: 10,
+  length: 6
+};
+
+// التنقل بين الأقسام
+function showPage(pageId) {
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.remove("active");
+  });
+
+  const page = document.getElementById(pageId);
+
+  if (page) {
+    page.classList.add("active");
+  }
+}
+
+// حفظ الإعدادات
+function saveSettings() {
+  const count = Number(
+    document.getElementById("count").value
+  );
+
+  const length = Number(
+    document.getElementById("length").value
+  );
+
+  if (
+    !Number.isInteger(count) ||
+    !Number.isInteger(length) ||
+    count < 1 ||
+    count > 100 ||
+    length < 3 ||
+    length > 20
+  ) {
+    alert("يرجى إدخال أرقام صحيحة");
+    return;
+  }
+
+  settings.count = count;
+  settings.length = length;
+
+  localStorage.setItem(
+    "userHunterSettings",
+    JSON.stringify(settings)
+  );
+
+  document.getElementById("settingsMessage")
+    .textContent = "تم حفظ الإعدادات بنجاح";
+}
+
+// استعادة الإعدادات
+function loadSettings() {
+  const saved = localStorage.getItem(
+    "userHunterSettings"
+  );
+
+  if (!saved) return;
+
+  try {
+    const data = JSON.parse(saved);
+
+    if (
+      Number.isInteger(data.count) &&
+      data.count >= 1 &&
+      data.count <= 100 &&
+      Number.isInteger(data.length) &&
+      data.length >= 3 &&
+      data.length <= 20
+    ) {
+      settings.count = data.count;
+      settings.length = data.length;
+    }
+  } catch {
+    localStorage.removeItem("userHunterSettings");
+  }
+
+  document.getElementById("count").value = settings.count;
+  document.getElementById("length").value = settings.length;
+}
+
+// قسم التحقق
+// لا يعرض أسماء على أنها متاحة دون مصدر تحقق حقيقي.
+function checkPlatform(platform) {
+  const allowed = ["instagram", "tiktok"];
+
+  if (!allowed.includes(platform)) return;
+
+  const container = document.getElementById(
+    platform + "Results"
+  );
+
+  container.textContent =
+    "محرك التحقق غير مربوط بعد. لا توجد نتيجة توفر مؤكدة حالياً.";
+}
+
+// إدارة جهات الاتصال التي يضيفها المستخدم
+function addContact() {
+  const name = document
+    .getElementById("contactName")
+    .value.trim();
+
+  const number = document
+    .getElementById("contactNumber")
+    .value.trim();
+
+  if (!name || !/^\+?[0-9]{7,15}$/.test(number)) {
+    alert("يرجى إدخال اسم ورقم هاتف صحيح");
+    return;
+  }
+
+  const container = document.getElementById(
+    "whatsappResults"
+  );
+
+  const item = document.createElement("div");
+  item.className = "result-item";
+
+  const details = document.createElement("span");
+  details.textContent = name + " : " + number;
+
+  const removeButton = document.createElement("button");
+  removeButton.textContent = "حذف";
+
+  removeButton.onclick = () => item.remove();
+
+  item.append(details, removeButton);
+  container.appendChild(item);
+
+  document.getElementById("contactName").value = "";
+  document.getElementById("contactNumber").value = "";
+}
+
+// تشغيل التطبيق
+document.addEventListener("DOMContentLoaded", () => {
+  loadSettings();
+  showPage("home");
+});
