@@ -1,0 +1,307 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07090d">
+<title>USER HUNTER - Rare Generator</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;
+ background:#07090d;color:#fff;
+ font-family:Arial,sans-serif;
+}
+.container{max-width:750px;margin:auto}
+h1{text-align:center;color:#00e5ff}
+h2{color:#bd35ff}
+.panel{
+ background:#11151e;border:1px solid #26394c;
+ border-radius:14px;padding:18px;margin:15px 0;
+}
+label{display:block;margin:12px 0 6px;color:#00e5ff}
+input,select{
+ width:100%;padding:13px;border-radius:8px;
+ background:#080b12;color:white;
+ border:1px solid #303b4d;
+}
+button{
+ padding:11px 15px;margin:5px;
+ border:0;border-radius:8px;
+ background:#00e5ff;color:#080b12;
+ font-weight:bold;cursor:pointer;
+}
+.item{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:8px;flex-wrap:wrap;
+ padding:12px;margin:8px 0;
+ background:#080b12;border:1px solid #26394c;
+ border-radius:8px;
+}
+.username{color:#00ff99;direction:ltr}
+.secondary{background:#252d3b;color:white}
+.danger{background:#a83245;color:white}
+small{color:#9299a8}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>USER HUNTER</h1>
+<p style="text-align:center;color:#9299a8">
+RARE USERNAME GENERATOR
+</p>
+
+<div class="panel">
+<h2>إعدادات الصيد</h2>
+
+<label>المنصة</label>
+<select id="platform">
+<option value="instagram">Instagram</option>
+<option value="tiktok">TikTok</option>
+</select>
+
+<label>طول اليوزر</label>
+<input id="length" type="number" min="3" max="20" value="5">
+
+<label>عدد النتائج</label>
+<input id="count" type="number" min="1" max="100" value="20">
+
+<label>نمط اليوزر</label>
+<select id="pattern">
+<option value="letters">حروف فقط</option>
+<option value="mixed">حروف وأرقام</option>
+<option value="underscore">حروف مع _</option>
+<option value="dot">حروف مع نقطة</option>
+</select>
+
+<button onclick="generate()">ابدأ توليد اليوزرات</button>
+</div>
+
+<div class="panel">
+<h2>النتائج</h2>
+<div id="results">
+<small>اضغط على زر التوليد للبدء.</small>
+</div>
+</div>
+
+<div class="panel">
+<h2>⭐ المفضلة</h2>
+<div id="favorites"></div>
+</div>
+
+<div class="panel">
+<h2>📜 سجل النتائج</h2>
+<button class="danger" onclick="clearHistory()">مسح السجل</button>
+<div id="history"></div>
+</div>
+
+</div>
+
+<script>
+"use strict";
+
+const STORE = {
+ favorites: "uh_addon_favorites",
+ history: "uh_addon_history"
+};
+
+const alphabet = "abcdefghijklmnopqrstuvwxyz";
+const numbers = "0123456789";
+
+function read(key) {
+ try {
+  const value = JSON.parse(localStorage.getItem(key));
+  return Array.isArray(value) ? value : [];
+ } catch {
+  return [];
+ }
+}
+
+function save(key, value) {
+ localStorage.setItem(key, JSON.stringify(value));
+}
+
+function randomChar(chars) {
+ return chars[Math.floor(Math.random() * chars.length)];
+}
+
+function createUsername(length, pattern) {
+ let chars = alphabet;
+
+ if(pattern === "mixed") chars += numbers;
+
+ let username = "";
+
+ for(let i = 0; i < length; i++) {
+  if(pattern === "underscore" && i > 0 && Math.random() < 0.2) {
+   username += "_";
+  } else if(pattern === "dot" && i > 0 && Math.random() < 0.2) {
+   username += ".";
+  } else {
+   username += randomChar(chars);
+  }
+ }
+
+ return username;
+}
+
+function generate() {
+ const length = Number(document.getElementById("length").value);
+ const count = Number(document.getElementById("count").value);
+ const pattern = document.getElementById("pattern").value;
+ const platform = document.getElementById("platform").value;
+
+ if(!Number.isInteger(length) || length < 3 || length > 20 ||
+    !Number.isInteger(count) || count < 1 || count > 100) {
+  alert("تحقق من طول الاسم وعدد النتائج");
+  return;
+ }
+
+ const results = [];
+ const unique = new Set();
+
+ let attempts = 0;
+
+ while(results.length < count && attempts < count * 100) {
+  attempts++;
+  const username = createUsername(length, pattern);
+
+  if(!unique.has(username)) {
+   unique.add(username);
+   results.push(username);
+  }
+ }
+
+ const history = read(STORE.history);
+
+ results.forEach(username => {
+  history.unshift({
+   username,
+   platform,
+   date: new Date().toLocaleString("ar")
+  });
+ });
+
+ save(STORE.history, history.slice(0, 200));
+
+ renderResults(results, platform);
+ renderHistory();
+ renderFavorites();
+}
+
+function renderResults(results, platform) {
+ const container = document.getElementById("results");
+ container.replaceChildren();
+
+ results.forEach(username => {
+  const item = document.createElement("div");
+  item.className = "item";
+
+  const name = document.createElement("strong");
+  name.className = "username";
+  name.textContent = "@" + username;
+
+  const copy = document.createElement("button");
+  copy.textContent = "نسخ";
+  copy.onclick = () => copyUsername(username);
+
+  const favorite = document.createElement("button");
+  favorite.className = "secondary";
+  favorite.textContent = "⭐ حفظ";
+  favorite.onclick = () => addFavorite(username, platform);
+
+  item.append(name, copy, favorite);
+  container.appendChild(item);
+ });
+}
+
+async function copyUsername(username) {
+ try {
+  await navigator.clipboard.writeText(username);
+  alert("تم نسخ اليوزر");
+ } catch {
+  alert("تعذر النسخ. حاول من متصفح يدعم النسخ.");
+ }
+}
+
+function addFavorite(username, platform) {
+ const favorites = read(STORE.favorites);
+
+ if(favorites.some(x => x.username === username && x.platform === platform)) {
+  alert("اليوزر محفوظ مسبقاً");
+  return;
+ }
+
+ favorites.unshift({username, platform});
+ save(STORE.favorites, favorites);
+ renderFavorites();
+ alert("تمت إضافة اليوزر للمفضلة");
+}
+
+function removeFavorite(username, platform) {
+ const favorites = read(STORE.favorites).filter(
+  x => !(x.username === username && x.platform === platform)
+ );
+
+ save(STORE.favorites, favorites);
+ renderFavorites();
+}
+
+function renderFavorites() {
+ const container = document.getElementById("favorites");
+ container.replaceChildren();
+
+ read(STORE.favorites).forEach(item => {
+  const row = document.createElement("div");
+  row.className = "item";
+
+  const name = document.createElement("span");
+  name.className = "username";
+  name.textContent = "@" + item.username + " · " + item.platform;
+
+  const remove = document.createElement("button");
+  remove.className = "danger";
+  remove.textContent = "حذف";
+  remove.onclick = () => removeFavorite(item.username, item.platform);
+
+  row.append(name, remove);
+  container.appendChild(row);
+ });
+}
+
+function renderHistory() {
+ const container = document.getElementById("history");
+ container.replaceChildren();
+
+ read(STORE.history).slice(0, 50).forEach(item => {
+  const row = document.createElement("div");
+  row.className = "item";
+
+  const name = document.createElement("span");
+  name.className = "username";
+  name.textContent = "@" + item.username;
+
+  const date = document.createElement("small");
+  date.textContent = item.platform + " · " + item.date;
+
+  row.append(name, date);
+  container.appendChild(row);
+ });
+}
+
+function clearHistory() {
+ if(!confirm("هل تريد مسح سجل النتائج؟")) return;
+ save(STORE.history, []);
+ renderHistory();
+}
+
+renderFavorites();
+renderHistory();
+</script>
+
+</body>
+</html>
