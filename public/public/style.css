@@ -1,0 +1,210 @@
+
+/* USER HUNTER
+   Developer: Ameer Abbas Al-Dawoodi
+*/
+
+:root {
+  --background: #07090d;
+  --panel: #11151e;
+  --cyan: #00e5ff;
+  --purple: #bd35ff;
+  --green: #00ff99;
+  --text: #f5f5f5;
+  --muted: #9299a8;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--background);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+}
+
+.header {
+  text-align: center;
+  padding: 35px 12px;
+  background: linear-gradient(135deg, #101725, #090b12);
+  border-bottom: 1px solid #252d3b;
+}
+
+.header h1 {
+  font-size: 34px;
+  color: var(--cyan);
+  text-shadow: 0 0 15px var(--cyan);
+  letter-spacing: 3px;
+}
+
+.header p {
+  margin: 13px 0;
+  color: var(--purple);
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.header small {
+  color: var(--muted);
+  letter-spacing: 3px;
+  font-size: 10px;
+}
+
+.navigation {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  padding: 16px 10px;
+  background: #0d1119;
+  border-bottom: 1px solid #252d3b;
+}
+
+button {
+  padding: 12px 17px;
+  background: #151c29;
+  color: var(--cyan);
+  border: 1px solid #26394c;
+  border-radius: 9px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: .3s;
+}
+
+button:hover {
+  background: var(--cyan);
+  color: #000;
+  box-shadow: 0 0 15px var(--cyan);
+  transform: translateY(-2px);
+}
+
+main {
+  max-width: 900px;
+  margin: 25px auto;
+  padding: 12px;
+}
+
+.page {
+  display: none;
+  min-height: 350px;
+  background: var(--panel);
+  border: 1px solid #252d3b;
+  border-radius: 16px;
+  padding: 25px;
+  box-shadow: 0 0 25px #0008;
+}
+
+.page.active {
+  display: block;
+  animation: appear .35s ease;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+h2 {
+  color: var(--purple);
+  margin-bottom: 22px;
+  text-shadow: 0 0 10px #bd35ff55;
+}
+
+p {
+  color: #c3c8d2;
+  line-height: 1.9;
+  margin: 12px 0;
+}
+
+.status {
+  display: inline-block;
+  padding: 12px 18px;
+  margin-top: 20px;
+  color: var(--green);
+  border: 1px solid var(--green);
+  border-radius: 8px;
+  background: #00ff9910;
+}
+
+label {
+  display: block;
+  color: var(--cyan);
+  margin-top: 17px;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  margin: 10px 0;
+  background: #080b12;
+  color: white;
+  border: 1px solid #303b4d;
+  border-radius: 9px;
+  outline: none;
+}
+
+input:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 10px #00e5ff33;
+}
+
+#instagramResults,
+#tiktokResults,
+#whatsappResults {
+  margin-top: 20px;
+}
+
+.result-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px;
+  margin: 10px 0;
+  background: #0b1019;
+  border: 1px solid #26394c;
+  border-radius: 9px;
+  color: var(--cyan);
+}
+
+footer {
+  text-align: center;
+  padding: 25px 10px;
+  margin-top: 40px;
+  background: #0d1119;
+  border-top: 1px solid #252d3b;
+}
+
+footer p {
+  color: var(--purple);
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+footer small {
+  color: var(--muted);
+}
+
+@media (max-width: 600px) {
+  .header h1 {
+    font-size: 26px;
+  }
+
+  .navigation button {
+    flex: 1 1 40%;
+  }
+
+  .page {
+    padding: 18px;
+  }
+}
