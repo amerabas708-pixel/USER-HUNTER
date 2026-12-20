@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>USER-HUNTER | أدوات واتساب</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 30px 16px;
+      background: #0b1020;
+      color: #f4f7ff;
+      font-family: Arial, sans-serif;
+    }
+    main {
+      max-width: 520px;
+      margin: 50px auto;
+      padding: 25px;
+      background: #151d32;
+      border: 1px solid #293653;
+      border-radius: 18px;
+    }
+    h1 { color: #40e0a0; text-align: center; }
+    p { color: #b9c5d9; line-height: 1.7; }
+    label { display: block; margin: 18px 0 8px; }
+    input {
+      width: 100%;
+      padding: 14px;
+      border-radius: 9px;
+      border: 1px solid #3a4967;
+      background: #0b1020;
+      color: white;
+      font-size: 16px;
+    }
+    button, a {
+      display: block;
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px;
+      border: 0;
+      border-radius: 9px;
+      background: #24c987;
+      color: #07150f;
+      font-weight: bold;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    #result { overflow-wrap: anywhere; margin-top: 18px; }
+    small { color: #9eabc1; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>USER-HUNTER</h1>
+    <h2>أدوات واتساب</h2>
+    <p>أنشئ رابط محادثة واتساب باستخدام رقم الهاتف مع مفتاح الدولة.</p>
+
+    <label for="phone">رقم الهاتف</label>
+    <input id="phone" type="tel" placeholder="مثال: 9647XXXXXXXXX">
+
+    <label for="message">رسالة اختيارية</label>
+    <input id="message" type="text" placeholder="مرحبا">
+
+    <button onclick="createLink()">إنشاء الرابط</button>
+
+    <div id="result"></div>
+    <small>اكتب الرقم مع مفتاح الدولة، بدون علامة + أو مسافات.</small>
+  </main>
+
+  <script>
+    function createLink() {
+      const phone = document.getElementById("phone").value.trim();
+      const message = document.getElementById("message").value.trim();
+      const result = document.getElementById("result");
+
+      if (!/^[0-9]{8,15}$/.test(phone)) {
+        result.textContent = "تأكد من كتابة الرقم مع مفتاح الدولة وبالأرقام فقط.";
+        return;
+      }
+
+      const url = "https://wa.me/" + phone +
+        (message ? "?text=" + encodeURIComponent(message) : "");
+
+      result.replaceChildren();
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "فتح محادثة واتساب";
+
+      result.appendChild(link);
+    }
+  </script>
+</body>
+</html>
