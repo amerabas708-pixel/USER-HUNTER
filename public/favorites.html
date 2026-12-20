@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>USER-HUNTER | المفضلة</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:24px 15px;background:#0b1020;
+ color:#fff;font-family:Arial,sans-serif
+}
+main{max-width:600px;margin:30px auto}
+h1{color:#40e0a0;text-align:center}
+p{color:#aab7ce;text-align:center}
+.item{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:10px;padding:14px;margin:10px 0;
+ background:#151d32;border:1px solid #293653;
+ border-radius:10px;overflow-wrap:anywhere
+}
+.name{font-weight:bold;overflow-wrap:anywhere}
+button{
+ border:0;border-radius:7px;padding:10px;
+ cursor:pointer;font-weight:bold
+}
+.copy{background:#40e0a0;color:#07150f}
+.remove{background:#ef6262;color:white}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.export{
+ width:100%;margin-top:18px;padding:14px;
+ background:#40e0a0;color:#07150f
+}
+.empty{text-align:center;padding:25px;color:#aab7ce}
+</style>
+</head>
+<body>
+<main>
+<h1>USER-HUNTER</h1>
+<p>إدارة اليوزرات المفضلة</p>
+
+<div id="list"></div>
+
+<button class="export" onclick="exportList()">
+تصدير المفضلة TXT
+</button>
+</main>
+
+<script>
+const KEY = "uh_addon_favorites";
+const list = document.getElementById("list");
+
+function getFavorites(){
+ try{
+  const data = JSON.parse(localStorage.getItem(KEY) || "[]");
+  return Array.isArray(data) ? data : [];
+ }catch{
+  return [];
+ }
+}
+
+function render(){
+ const favorites = getFavorites();
+ list.replaceChildren();
+
+ if(!favorites.length){
+  const empty = document.createElement("div");
+  empty.className = "empty";
+  empty.textContent = "ما عندك يوزرات مفضلة محفوظة حالياً.";
+  list.appendChild(empty);
+  return;
+ }
+
+ favorites.forEach((username,index)=>{
+  const item = document.createElement("div");
+  item.className = "item";
+
+  const name = document.createElement("span");
+  name.className = "name";
+  name.textContent = typeof username === "string"
+    ? username
+    : JSON.stringify(username);
+
+  const actions = document.createElement("div");
+  actions.className = "actions";
+
+  const copy = document.createElement("button");
+  copy.className = "copy";
+  copy.textContent = "نسخ";
+  copy.onclick = async ()=>{
+   try{
+    await navigator.clipboard.writeText(name.textContent);
+    copy.textContent = "تم النسخ";
+   }catch{
+    copy.textContent = "تعذر النسخ";
+   }
+  };
+
+  const remove = document.createElement("button");
+  remove.className = "remove";
+  remove.textContent = "حذف";
+  remove.onclick = ()=>{
+   const current = getFavorites();
+   current.splice(index,1);
+   localStorage.setItem(KEY,JSON.stringify(current));
+   render();
+  };
+
+  actions.append(copy,remove);
+  item.append(name,actions);
+  list.appendChild(item);
+ });
+}
+
+function exportList(){
+ const favorites = getFavorites();
+ if(!favorites.length){
+  alert("قائمة المفضلة فارغة");
+  return;
+ }
+
+ const content = favorites.map(item =>
+  typeof item === "string" ? item : JSON.stringify(item)
+ ).join("\n");
+
+ const blob = new Blob([content],{type:"text/plain;charset=utf-8"});
+ const url = URL.createObjectURL(blob);
+ const link = document.createElement("a");
+ link.href = url;
+ link.download = "USER-HUNTER-favorites.txt";
+ link.click();
+ URL.revokeObjectURL(url);
+}
+
+render();
+</script>
+</body>
+</html>
