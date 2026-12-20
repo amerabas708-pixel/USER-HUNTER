@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>USER-HUNTER | السجل</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:22px;background:#0b1020;color:white;font-family:Arial}
+main{max-width:600px;margin:30px auto}
+h1{text-align:center;color:#40e0a0}
+p{text-align:center;color:#aab7ce}
+.item{background:#151d32;border:1px solid #293653;padding:14px;margin:10px 0;border-radius:10px;overflow-wrap:anywhere}
+button{padding:10px;border:0;border-radius:7px;cursor:pointer;font-weight:bold;margin:5px}
+.copy{background:#40e0a0}
+.clear{background:#e65d68;color:white;width:100%;margin-top:20px;padding:14px}
+.empty{text-align:center;padding:25px;color:#aab7ce}
+</style>
+</head>
+<body>
+<main>
+<h1>USER-HUNTER</h1>
+<p>سجل اليوزرات التي تم توليدها</p>
+<div id="list"></div>
+<button class="clear" onclick="clearHistory()">مسح السجل بالكامل</button>
+</main>
+<script>
+const KEY = "uh_addon_history";
+const list = document.getElementById("list");
+
+function getHistory(){
+  try{
+    const data = JSON.parse(localStorage.getItem(KEY) || "[]");
+    return Array.isArray(data) ? data : [];
+  }catch{
+    return [];
+  }
+}
+
+function render(){
+  const items = getHistory();
+  list.replaceChildren();
+
+  if(!items.length){
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "السجل فارغ حالياً. ولّد بعض اليوزرات أولاً.";
+    list.appendChild(empty);
+    return;
+  }
+
+  items.forEach(item=>{
+    const value = typeof item === "string"
+      ? item
+      : (item.username || item.name || JSON.stringify(item));
+
+    const box = document.createElement("div");
+    box.className = "item";
+
+    const name = document.createElement("strong");
+    name.textContent = value;
+
+    const copy = document.createElement("button");
+    copy.className = "copy";
+    copy.textContent = "نسخ";
+    copy.onclick = async ()=>{
+      try{
+        await navigator.clipboard.writeText(value);
+        copy.textContent = "تم النسخ";
+      }catch{
+        copy.textContent = "تعذر النسخ";
+      }
+    };
+
+    box.append(name, copy);
+    list.appendChild(box);
+  });
+}
+
+function clearHistory(){
+  if(!confirm("متأكد تريد مسح سجل اليوزرات؟")) return;
+  localStorage.removeItem(KEY);
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
