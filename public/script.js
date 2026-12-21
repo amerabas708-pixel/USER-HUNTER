@@ -91,7 +91,7 @@ function loadSettings() {
 
 // قسم التحقق
 // لا يعرض أسماء على أنها متاحة دون مصدر تحقق حقيقي.
-function checkPlatform(platform) {
+async function checkPlatform(platform) {
   const allowed = ["instagram", "tiktok"];
 
   if (!allowed.includes(platform)) return;
@@ -100,8 +100,18 @@ function checkPlatform(platform) {
     platform + "Results"
   );
 
-  container.textContent =
-    "محرك التحقق غير مربوط بعد. لا توجد نتيجة توفر مؤكدة حالياً.";
+  container.textContent = "جاري الاتصال بالسيرفر...";
+
+  try {
+    const response = await fetch(API_URL + "/api/status");
+    const data = await response.json();
+
+    container.textContent = data.status === "online"
+      ? "السيرفر متصل، لكن فحص توفر اليوزرات غير مفعّل بعد."
+      : "السيرفر غير متاح حالياً.";
+  } catch (error) {
+    container.textContent = "تعذّر الاتصال بالسيرفر.";
+  }
 }
 
 // إدارة جهات الاتصال التي يضيفها المستخدم
