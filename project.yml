@@ -1,0 +1,32 @@
+name: UserHunter
+
+options:
+  bundleIdPrefix: com.amerabas
+  deploymentTarget:
+    iOS: "16.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1"
+    GENERATE_INFOPLIST_FILE: YES
+    CODE_SIGNING_ALLOWED: NO
+
+targets:
+  UserHunter:
+    type: application
+    platform: iOS
+    sources:
+      - ContentView.swift
+      - UserHunterApp.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.amerabas.userhunter
+        INFOPLIST_KEY_CFBundleDisplayName: USER-HUNTER
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+
+schemes:
+  UserHunter:
+    build:
+      targets:
+        UserHunter: all
