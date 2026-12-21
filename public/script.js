@@ -1,4 +1,4 @@
-
+const API_URL = "https://user-hunter-api.amerabas560.workers.dev";
 "use strict";
 
 /*
