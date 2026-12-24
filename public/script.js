@@ -1,10 +1,12 @@
-const API_URL = "https://user-hunter-api.amerabas560.workers.dev";
+
 "use strict";
+
+const API_URL = "https://user-hunter-api.amerabas560.workers.dev";
 
 /*
  USER HUNTER
  Developer: Ameer Abbas Al-Dawoodi
- Version: 1.0
+ Version: 2.1
 */
 
 const settings = {
@@ -27,13 +29,8 @@ function showPage(pageId) {
 
 // حفظ الإعدادات
 function saveSettings() {
-  const count = Number(
-    document.getElementById("count").value
-  );
-
-  const length = Number(
-    document.getElementById("length").value
-  );
+  const count = Number(document.getElementById("count").value);
+  const length = Number(document.getElementById("length").value);
 
   if (
     !Number.isInteger(count) ||
@@ -55,43 +52,42 @@ function saveSettings() {
     JSON.stringify(settings)
   );
 
-  document.getElementById("settingsMessage")
-    .textContent = "تم حفظ الإعدادات بنجاح";
+  document.getElementById("settingsMessage").textContent =
+    "تم حفظ الإعدادات بنجاح";
 }
 
 // استعادة الإعدادات
 function loadSettings() {
-  const saved = localStorage.getItem(
-    "userHunterSettings"
-  );
+  const saved = localStorage.getItem("userHunterSettings");
 
-  if (!saved) return;
+  if (saved) {
+    try {
+      const data = JSON.parse(saved);
 
-  try {
-    const data = JSON.parse(saved);
-
-    if (
-      Number.isInteger(data.count) &&
-      data.count >= 1 &&
-      data.count <= 100 &&
-      Number.isInteger(data.length) &&
-      data.length >= 3 &&
-      data.length <= 20
-    ) {
-      settings.count = data.count;
-      settings.length = data.length;
+      if (
+        Number.isInteger(data.count) &&
+        data.count >= 1 &&
+        data.count <= 100 &&
+        Number.isInteger(data.length) &&
+        data.length >= 3 &&
+        data.length <= 20
+      ) {
+        settings.count = data.count;
+        settings.length = data.length;
+      }
+    } catch {
+      localStorage.removeItem("userHunterSettings");
     }
-  } catch {
-    localStorage.removeItem("userHunterSettings");
   }
 
-  document.getElementById("count").value = settings.count;
-  document.getElementById("length").value = settings.length;
+  const countInput = document.getElementById("count");
+  const lengthInput = document.getElementById("length");
+
+  if (countInput) countInput.value = settings.count;
+  if (lengthInput) lengthInput.value = settings.length;
 }
 
-// قسم التحقق
-// لا يعرض أسماء على أنها متاحة دون مصدر تحقق حقيقي.
-
+// فحص الحساب
 async function checkPlatform(platform) {
   const allowed = ["instagram", "tiktok"];
 
@@ -107,12 +103,14 @@ async function checkPlatform(platform) {
 
   if (!username || !username.trim()) return;
 
+  const cleanUsername = username.trim().replace(/^@/, "");
+
   container.textContent = "جاري فحص الحساب...";
 
   try {
     const params = new URLSearchParams({
-      platform: platform,
-      username: username.trim().replace(/^@/, "")
+      platform,
+      username: cleanUsername
     });
 
     const response = await fetch(
@@ -129,60 +127,36 @@ async function checkPlatform(platform) {
 
     const messages = {
       found: "الحساب موجود.",
-      not_found: "لم يتم العثور على صفحة الحساب. التوفر غير مؤكد.",
+      not_found: "لم يتم العثور على الحساب، لكن التوفر غير مؤكد.",
       unknown: "تعذّر التأكد من حالة الحساب."
     };
 
     container.textContent =
-      "النتيجة: " +
+      "@" + cleanUsername + " - " +
       (messages[data.status] || "نتيجة غير معروفة.");
-      
+
   } catch (error) {
     container.textContent =
       "تعذّر الاتصال بالسيرفر.";
   }
 }
 
-  const allowed = ["instagram", "tiktok"];
-
-  if (!allowed.includes(platform)) return;
-
-  const container = document.getElementById(
-    platform + "Results"
-  );
-
-  container.textContent = "جاري الاتصال بالسيرفر...";
-
-  try {
-    const response = await fetch(API_URL + "/api/status");
-    const data = await response.json();
-
-    container.textContent = data.status === "online"
-      ? "السيرفر متصل، لكن فحص توفر اليوزرات غير مفعّل بعد."
-      : "السيرفر غير متاح حالياً.";
-  } catch (error) {
-    container.textContent = "تعذّر الاتصال بالسيرفر.";
-  }
-}
-
-// إدارة جهات الاتصال التي يضيفها المستخدم
+// إدارة جهات الاتصال
 function addContact() {
-  const name = document
-    .getElementById("contactName")
-    .value.trim();
+  const nameInput = document.getElementById("contactName");
+  const numberInput = document.getElementById("contactNumber");
 
-  const number = document
-    .getElementById("contactNumber")
-    .value.trim();
+  const name = nameInput.value.trim();
+  const number = numberInput.value.trim();
 
   if (!name || !/^\+?[0-9]{7,15}$/.test(number)) {
     alert("يرجى إدخال اسم ورقم هاتف صحيح");
     return;
   }
 
-  const container = document.getElementById(
-    "whatsappResults"
-  );
+  const container = document.getElementById("whatsappResults");
+
+  if (!container) return;
 
   const item = document.createElement("div");
   item.className = "result-item";
@@ -192,14 +166,13 @@ function addContact() {
 
   const removeButton = document.createElement("button");
   removeButton.textContent = "حذف";
-
   removeButton.onclick = () => item.remove();
 
   item.append(details, removeButton);
   container.appendChild(item);
 
-  document.getElementById("contactName").value = "";
-  document.getElementById("contactNumber").value = "";
+  nameInput.value = "";
+  numberInput.value = "";
 }
 
 // تشغيل التطبيق
