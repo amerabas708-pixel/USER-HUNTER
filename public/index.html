@@ -28,41 +28,89 @@
 
 <section id="home" class="page active">
   <h2>مرحباً بك في USER HUNTER</h2>
-  <p>نظام إدارة والتحقق من أسماء المستخدمين.</p>
-  <p>المطور: أمير عباس الداوودي</p>
+  <p>نظام إدارة وفحص أسماء المستخدمين.</p>
+
   <div class="status">SYSTEM ONLINE</div>
+
+  <div class="result-item">
+    <h3>Instagram Hunter</h3>
+    <button onclick="showPage('instagram')">
+      فتح الفاحص
+    </button>
+  </div>
+
+  <div class="result-item">
+    <h3>TikTok Hunter</h3>
+    <button onclick="showPage('tiktok')">
+      فتح الفاحص
+    </button>
+  </div>
 </section>
 
 <section id="settings" class="page">
   <h2>إعدادات البحث</h2>
-  <label>عدد الأسماء</label>
+
+  <label for="count">عدد الأسماء</label>
   <input id="count" type="number" value="10" min="1" max="100">
-  <label>طول الاسم</label>
+
+  <label for="length">طول الاسم</label>
   <input id="length" type="number" value="6" min="3" max="20">
+
   <button onclick="saveSettings()">حفظ الإعدادات</button>
   <p id="settingsMessage"></p>
 </section>
 
 <section id="instagram" class="page">
   <h2>Instagram Hunter</h2>
-  <p>قسم إدارة أسماء Instagram.</p>
-  <button onclick="checkPlatform('instagram')">بدء التحقق</button>
-  <div id="instagramResults"></div>
+  <p>فحص حالة حساب Instagram.</p>
+
+  <label for="instagramUsername">اسم المستخدم</label>
+  <input
+    id="instagramUsername"
+    type="text"
+    placeholder="مثال: instagram"
+    autocomplete="off"
+  >
+
+  <button onclick="checkPlatform('instagram')">
+    فحص الحساب
+  </button>
+
+  <div id="instagramResults" class="result-item">
+    بانتظار إدخال اسم المستخدم.
+  </div>
 </section>
 
 <section id="tiktok" class="page">
   <h2>TikTok Hunter</h2>
-  <p>قسم إدارة أسماء TikTok.</p>
-  <button onclick="checkPlatform('tiktok')">بدء التحقق</button>
-  <div id="tiktokResults"></div>
+  <p>فحص حالة حساب TikTok.</p>
+
+  <label for="tiktokUsername">اسم المستخدم</label>
+  <input
+    id="tiktokUsername"
+    type="text"
+    placeholder="مثال: tiktok"
+    autocomplete="off"
+  >
+
+  <button onclick="checkPlatform('tiktok')">
+    فحص الحساب
+  </button>
+
+  <div id="tiktokResults" class="result-item">
+    بانتظار إدخال اسم المستخدم.
+  </div>
 </section>
 
 <section id="whatsapp" class="page">
   <h2>WhatsApp Manager</h2>
   <p>إدارة جهات الاتصال التي تضيفها بنفسك.</p>
+
   <input id="contactName" placeholder="اسم جهة الاتصال">
   <input id="contactNumber" placeholder="رقم الهاتف">
+
   <button onclick="addContact()">إضافة</button>
+
   <div id="whatsappResults"></div>
 </section>
 
