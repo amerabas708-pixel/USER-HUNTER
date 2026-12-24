@@ -91,7 +91,58 @@ function loadSettings() {
 
 // قسم التحقق
 // لا يعرض أسماء على أنها متاحة دون مصدر تحقق حقيقي.
+
 async function checkPlatform(platform) {
+  const allowed = ["instagram", "tiktok"];
+
+  if (!allowed.includes(platform)) return;
+
+  const container = document.getElementById(
+    platform + "Results"
+  );
+
+  if (!container) return;
+
+  const username = prompt("أدخل اسم المستخدم المراد فحصه:");
+
+  if (!username || !username.trim()) return;
+
+  container.textContent = "جاري فحص الحساب...";
+
+  try {
+    const params = new URLSearchParams({
+      platform: platform,
+      username: username.trim().replace(/^@/, "")
+    });
+
+    const response = await fetch(
+      API_URL + "/check?" + params.toString()
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      container.textContent =
+        data.error || "تعذّر تنفيذ الفحص.";
+      return;
+    }
+
+    const messages = {
+      found: "الحساب موجود.",
+      not_found: "لم يتم العثور على صفحة الحساب. التوفر غير مؤكد.",
+      unknown: "تعذّر التأكد من حالة الحساب."
+    };
+
+    container.textContent =
+      "النتيجة: " +
+      (messages[data.status] || "نتيجة غير معروفة.");
+      
+  } catch (error) {
+    container.textContent =
+      "تعذّر الاتصال بالسيرفر.";
+  }
+}
+
   const allowed = ["instagram", "tiktok"];
 
   if (!allowed.includes(platform)) return;
